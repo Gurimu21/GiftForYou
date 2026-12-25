@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>มีของขวัญถึงคุณ</title>
+<meta name="claude:search" content="หน้าเว็บของขวัญเซอร์ไพรส์ธีมเทศกาล แตะกล่องของขวัญเพื่อเปิด มีคอนเฟตติ คำอวยพร และปุ่มรับเงิน A surprise cash gift card page.">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#3a0d2e;--fg:#fff0f5;--gold:#ffc2d4;--red:#d6336c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{min-height:100%;margin:0;background:var(--bg)}
+body{background:radial-gradient(circle at 50% 30%,#7a1f52,var(--bg) 70%);min-height:100vh;color:var(--fg);font-family:Mitr,sans-serif;display:grid;place-items:center;text-align:center}
+input,select{display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1px solid var(--gold);background:var(--bg);color:var(--fg);font:inherit}
+button.go{width:100%;background:var(--gold);color:#3a0d2e;border:0;border-radius:99px;padding:14px;font:500 1rem Mitr,sans-serif;margin-top:14px;cursor:pointer}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{padding:24px;max-width:360px}
+h1{font-weight:500;color:var(--gold);margin:8px 0}
+#box{background:none;border:0;cursor:pointer;width:200px;height:190px;position:relative;margin:24px auto;display:block;animation:shake 1.6s infinite}
+#box i{position:absolute;background:var(--red);border-radius:8px}
+#body{left:20px;right:20px;bottom:0;height:120px}
+#lid{left:8px;right:8px;top:30px;height:42px;filter:brightness(1.15);transition:.6s}
+#box b{position:absolute;left:88px;width:24px;top:30px;bottom:0;background:var(--gold)}
+.open #lid,.open b{transform:translateY(-90px) rotate(-18deg);opacity:0;transition:.6s}
+@keyframes shake{0%,60%,100%{transform:rotate(0)}70%,90%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}}
+#card{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2);opacity:0}}
+a{display:block;background:var(--gold);color:#3a0d2e;padding:14px;border-radius:99px;text-decoration:none;font-weight:500;margin-top:24px;cursor:pointer}
+[hidden]{display:none!important}
+.fall{position:fixed;top:-30px;color:#ffd6e4;opacity:.7;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.lights{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
+.lights i{width:11px;height:16px;border-radius:50%;background:#ffd34d;box-shadow:0 0 14px 4px currentColor;color:#ffd34d;animation:blink 1.2s infinite alternate}
+.lights i:nth-child(3n){background:#ff5c8a;color:#ff5c8a;animation-delay:.4s}.lights i:nth-child(3n+1){background:#5ce6a4;color:#5ce6a4;animation-delay:.8s}
+@keyframes blink{to{opacity:.3}}
+.tree{font-size:110px;line-height:1.2;filter:drop-shadow(0 0 24px #ffd34d);animation:beat 1.2s infinite}
+@keyframes beat{50%{transform:scale(1.1)}}
+h1{text-shadow:0 0 12px #ff5c8a,0 0 30px #ff5c8a}
+.count{font-size:140px;color:var(--gold);text-shadow:0 0 40px #ff5c8a;animation:pop .6s}
+.count:nth-child(n){margin:0}
+.santa{position:fixed;top:8%;left:0;font-size:34px;white-space:nowrap;pointer-events:none;transform:translateX(-100%);animation:fly 9s linear infinite}
+@keyframes fly{from{transform:translateX(-100%) translateY(30px)}to{transform:translateX(100vw) translateY(-20px)}}
+</style>
+</head>
+<body>
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<main>
+<button type="button" id="mute" hidden style="position:fixed;z-index:2;right:12px;top:calc(12px + env(safe-area-inset-top,0px));background:none;border:1px solid var(--gold);color:var(--fg);border-radius:99px;padding:8px 14px;font:inherit">🔊 เพลง</button>
+<section id="start">
+<h1>🎄 มีของขวัญถึงเธอ 💝</h1>
+<button id="box" aria-label="เปิดของขวัญ"><i id="body"></i><i id="lid"></i><b></b></button>
+<p>แตะกล่องเพื่อเปิด</p>
+</section>
+<section id="card" hidden>
+<div class="tree" aria-hidden="true">🎄</div>
+<h1 id="to"></h1>
+<p id="msg"></p>
+<p>🎁 บอกเลขบัญชีหน่อยนะ เดี๋ยวโอนของขวัญไปให้</p>
+<form id="f">
+<select id="bank" required aria-label="ธนาคาร"><option value="">เลือกธนาคาร</option><option>กสิกรไทย</option><option>ไทยพาณิชย์</option><option>กรุงเทพ</option><option>กรุงไทย</option><option>กรุงศรี</option><option>ทีทีบี</option><option>ออมสิน</option><option>พร้อมเพย์</option><option>อื่น ๆ (พิมพ์ชื่อธนาคารในแชต)</option></select>
+<input id="acc" required inputmode="numeric" pattern="[0-9 \-]{10,20}" placeholder="เลขบัญชี / พร้อมเพย์" aria-label="เลขบัญชี">
+<input id="own" required placeholder="ชื่อบัญชี" aria-label="ชื่อบัญชี">
+<button class="go">เตรียมข้อความส่งกลับ 💌</button>
+</form>
+<div id="send" hidden>
+<a id="line" target="_blank" rel="noopener">ส่งทาง LINE</a>
+<button class="go" type="button" id="copy">คัดลอกข้อความ</button>
+<input id="text" readonly aria-label="ข้อความที่จะส่ง">
+</div>
+<p id="note" role="status"></p>
+</section>
+</main>
+<canvas id="c"></canvas>
+<script>
+// แก้ 3 ค่านี้
+const NAME='ที่รัก';
+const MESSAGE='คริสต์มาสปีนี้ ของขวัญที่ดีที่สุดของเราคือการมีเธออยู่ข้าง ๆ รักนะ ❤️';
+const $=id=>document.getElementById(id);
+$('to').textContent='ถึง '+NAME;
+$('msg').textContent=MESSAGE;
+$('f').onsubmit=e=>{
+e.preventDefault();
+const t='ขอบคุณสำหรับของขวัญนะ 💝 ธนาคาร: '+$('bank').value+' เลขบัญชี: '+$('acc').value+' ชื่อบัญชี: '+$('own').value;
+$('text').value=t;
+$('line').href='https://line.me/R/msg/text/?'+encodeURIComponent(t);
+$('send').hidden=false;
+$('note').textContent='กดส่ง แล้วเลือกแชตของคนให้ของขวัญนะ';
+};
+$('copy').onclick=async()=>{
+try{await navigator.clipboard.writeText($('text').value);$('note').textContent='คัดลอกแล้ว ไปวางในแชตได้เลย'}
+catch(e){$('text').select();$('note').textContent='กดค้างที่ข้อความเพื่อคัดลอกนะ'}
+};
+const c=$('c'),x=c.getContext('2d');let p=[],n=0;
+const size=()=>{c.width=innerWidth;c.height=innerHeight};size();addEventListener('resize',size);
+function boom(X,Y,heart){
+const h=Math.random()*360;
+for(let i=0;i<90;i++){
+const a=i/90*6.283,s=heart?1:2+Math.random()*5;
+const u=heart?16*Math.sin(a)**3*.33:Math.cos(a)*s;
+const v=heart?-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*.33:Math.sin(a)*s;
+p.push({x:X,y:Y,u,v,h:heart?340:h+Math.random()*40,l:80});
+}
+}
+function draw(){
+x.clearRect(0,0,c.width,c.height);
+if(n++%35==0)boom(c.width*(.15+Math.random()*.7),c.height*(.1+Math.random()*.4),n%105==1);
+p=p.filter(d=>d.l-->0);
+for(const d of p){d.x+=d.u;d.y+=d.v;d.u*=.96;d.v=d.v*.96+.05;x.globalAlpha=d.l/80;x.fillStyle=`hsl(${d.h} 100% 70%)`;x.beginPath();x.arc(d.x,d.y,2.8,0,7);x.fill()}
+x.globalAlpha=1;requestAnimationFrame(draw);
+}
+function show(){
+$('start').hidden=true;$('card').hidden=false;draw();
+boom(c.width/2,c.height/2,true);
+const m=[...MESSAGE];let i=0;$('msg').textContent='';
+const k=setInterval(()=>{$('msg').textContent+=m[i++];if(i>=m.length)clearInterval(k)},60);
+const santa=document.createElement('div');santa.className='santa';santa.textContent='🦌🦌🛷🎅';santa.setAttribute('aria-hidden','true');document.body.append(santa);
+}
+// Jingle Bells ท่อนฮุก: [โน้ต MIDI, จำนวนจังหวะ]
+const A=[[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1],[74,1],[76,4],[77,1],[77,1],[77,1],[77,1],[77,1],[76,1],[76,1],[76,.5],[76,.5]];
+const SONG=[...A,[76,1],[74,1],[74,1],[76,1],[74,2],[79,2],...A,[79,1],[79,1],[77,1],[74,1],[72,4]];
+const BASS=[48,48,48,48,53,48,50,43,48,48,48,48,53,48,43,48];
+const BEAT=.3;
+let ac;
+function tone(n,t,len,vol,type){
+const o=ac.createOscillator(),g=ac.createGain();
+o.type=type;o.frequency.value=440*2**((n-69)/12);
+g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);
+return o;
+}
+function play(){
+const start=ac.currentTime+.1;let t=start,last;
+for(const [n,d] of SONG){last=tone(n,t,d*BEAT+.25,.14,'triangle');tone(n+12,t,.2,.04,'sine');t+=d*BEAT}
+BASS.forEach((n,i)=>{for(let k=0;k<4;k++){
+const u=start+(i*4+k)*BEAT;
+if(k%2)[n+16,n+19].forEach(m=>tone(m,u,.18,.04,'triangle'));else tone(n+(k?7:0),u,.35,.16,'sine');
+tone(120,u,.07,.012,'square');tone(127,u,.1,.02,'sine');
+}});
+last.onended=play;
+}
+// ใช้เวลาของ ac จึงหยุดและเล่นต่อได้
+$('mute').onclick=()=>{
+const on=ac.state==='running';
+on?ac.suspend():ac.resume();
+$('mute').textContent=on?'🔇 เพลง':'🔊 เพลง';
+};
+$('box').onclick=()=>{
+try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();play();$('mute').hidden=false}catch(e){}
+$('box').disabled=true;$('box').classList.add('open');
+let k=3;
+const tick=()=>{if(!k)return show();$('start').innerHTML='<div class="count">'+k--+'</div>';setTimeout(tick,800)};
+setTimeout(tick,600);
+};
+for(let i=0;i<36;i++){
+const e=document.createElement('span');e.className='fall';e.setAttribute('aria-hidden','true');
+e.textContent=['❄','❤','❄','💕'][i%4];
+e.style.cssText=`left:${Math.random()*97}%;font-size:${10+Math.random()*16}px;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*14}s`;
+document.body.append(e);
+}
+</script>
+</body>
+</html>
